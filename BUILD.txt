@@ -1,0 +1,25 @@
+LotsaWater - DeQ Version 1.8.10
+
+On an Apple Silicon Mac with Xcode Command Line Tools and Python 3,
+open Terminal in this directory and run
+
+    bash experiments/metal/build.sh --release
+
+Output: build/LotsaWater - DeQ Version.saver
+The script signs locally and verifies the signature. It does not install
+the screen saver. The deployment target is macOS 13. Tested on macOS 15.6.
+
+The port directory contains the adapted 1.8 sources and the subset of
+LotsaCore and GLObject/Vector needed for this build. The build script
+generates the Metal view and optimized simulation in build/metal-source.
+Edit the inputs, not the generated files. Renderer.m and Water.metal
+handle rendering. SurfaceLoop.inc contains the optimized numerical loop.
+The default build without --release produces developer test bundles.
+
+Original LotsaWater by Dag Ågren (WAHa.06x36)
+https://wakaba.c3.cx/s/lotsablankers/lotsawater.html
+| Dependencia | Revisión |
+| --- | --- |
+| LotsaCore | `c16154e9dd6303f0b34ff23e558035b443f0d4b6` |
+| GLObject | `9c5e3f85c23911d8aa2390e92b220043006d8b9b` |
+| Vector | `6be02cf93298df275331215b5f81eb9be705f445` |

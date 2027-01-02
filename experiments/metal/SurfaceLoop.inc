@@ -1,37 +1,44 @@
-
-    // The modal sums along X are independent of Y. Each sum keeps
-    // the same operation order as in the original implementation.
-    float modalCos[self->max_q], modalSin[self->max_q];
-    for(int x=0;x<self->w;x++)
-    {
-        const float *sinX=&self->sin_px[x*self->max_p];
-        const float *cosX=&self->cos_px[x*self->max_p];
-        for(int q=0;q<self->max_q;q++)
-        {
-            float sumCos=0, sumSin=0;
-            const float *amplitude=&self->ampl[q*self->max_p];
-            for(int p=0;p<self->max_p;p++)
-            {
-                sumSin+=amplitude[p]*sinX[p];
-                sumCos+=amplitude[p]*cosX[p];
-            }
-            modalCos[q]=sumCos;
-            modalSin[q]=sumSin;
-        }
-        for(int y=0;y<self->h;y++)
-        {
-            const float *cosY=&self->cos_qy[y*self->max_q];
-            const float *sinY=&self->sin_qy[y*self->max_q];
-            float height=0, slopeX=0, slopeY=0;
-            for(int q=0;q<self->max_q;q++)
-            {
-                slopeX+=modalSin[q]*cosY[q];
-                slopeY+=modalCos[q]*sinY[q];
-                height+=modalCos[q]*cosY[q];
-            }
-            i=y*self->w+x;
-            self->z[i]=height;
-            self->n[i].x=slopeX;
-            self->n[i].y=slopeY;
-        }
-    }
+	// Adjacent lanes evaluate independent columns. Accumulate p and q in
+	// their original order so each vertex keeps the same rounding.
+	enum { B = 16 };
+	float sx[self->max_q][B], cx[self->max_q][B];
+	for(int x=0;x<self->w;x+=B)
+	{
+		int count=self->w-x < B ? self->w-x : B;
+		for(int q=0;q<self->max_q;q++)
+		{
+			for(int k=0;k<B;k++) sx[q][k]=cx[q][k]=0;
+			for(int p=0;p<self->max_p;p++)
+			{
+				float a=self->ampl[q*self->max_p+p];
+				int j=p*self->w+x;
+				for(int k=0;k<count;k++)
+				{
+					sx[q][k]+=a*self->sin_px[j+k];
+					cx[q][k]+=a*self->cos_px[j+k];
+				}
+			}
+		}
+		for(int y=0;y<self->h;y++)
+		{
+			float z[B]={0},nx[B]={0},ny[B]={0};
+			for(int q=0;q<self->max_q;q++)
+			{
+				float sn=self->sin_qy[y*self->max_q+q];
+				float cs=self->cos_qy[y*self->max_q+q];
+				for(int k=0;k<B;k++)
+				{
+					nx[k]+=sx[q][k]*cs;
+					ny[k]+=cx[q][k]*sn;
+					z[k]+=cx[q][k]*cs;
+				}
+			}
+			for(int k=0;k<count;k++)
+			{
+				int j=y*self->w+x+k;
+				self->z[j]=z[k];
+				self->n[j].x=nx[k];
+				self->n[j].y=ny[k];
+			}
+		}
+	}

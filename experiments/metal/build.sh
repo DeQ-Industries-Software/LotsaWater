@@ -58,6 +58,8 @@ source=source[:start]+'''    [metal drawPositions:vert uv:tex colors:col normals
         scaleY:metalScaleY waterWidth:water_w waterHeight:water_h];'''+source[end:]
 (out/"LotsaWaterView.m").write_text(source)
 water=Path("port/Water.c").read_text()
+# Store each mode contiguously across columns in the Metal build only.
+water=water.replace("for(int x=0;x<w;x++)\n\tfor(int p=0;p<max_p;p++)","for(int p=0;p<max_p;p++)\n\tfor(int x=0;x<w;x++)")
 start=water.index("\n\ti=0;",water.index("self->ampl[i]=self->state"))
 end=water.index("\n/*\ti=0;",start)
 replacement=Path("experiments/metal/SurfaceLoop.inc").read_text()
@@ -77,7 +79,7 @@ if [[ "${1:-}" == --release ]]; then
         plutil -replace "$key" -string "LotsaWater - DeQ Version" "$info"
     done
     for key in CFBundleShortVersionString CFBundleVersion; do
-        plutil -replace "$key" -string 1.8.10 "$info"
+        plutil -replace "$key" -string 1.8.11 "$info"
     done
 else
     plutil -replace CFBundleIdentifier -string com.deq.lotsawater.metalprototype "$bundle/Contents/Info.plist"

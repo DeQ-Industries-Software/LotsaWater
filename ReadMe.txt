@@ -1,4 +1,4 @@
-LotsaWater v1.8.10 - DeQ Version
+LotsaWater v1.8.11 - DeQ Version
 ================================
 
 Original screen saver by Dag Ågren (WAHa.06x36)
@@ -7,6 +7,12 @@ Apple Silicon port by DeQuevedo
 LotsaWater puts your desktop under water. Raindrops send ripples
 across the screen, bending the image underneath them. If you'd rather
 watch the rain fall on a photograph, you can pick one of your own.
+
+New in 1.8.11
+
+The wave solver now processes up to 16 adjacent columns together. It reads
+the wave tables in order and calculates refraction separately from colour
+packing. The original wave equations and detail settings are unchanged.
 
 New in v1.8.10 (DeQ Version, based on the original v1.8)
 

@@ -1,4 +1,4 @@
-LotsaWater - DeQ Version 1.8.10
+LotsaWater - DeQ Version 1.8.11
 
 On an Apple Silicon Mac with Xcode Command Line Tools and Python 3,
 open Terminal in this directory and run

@@ -249,45 +249,35 @@
 	float fade=[[self defaults] floatForKey:@"imageFade"];
 	if(![self isPreview]&&t<1) fade=1-(1-fade)*(t*t*(3-2*t));
 
-	i=0;
-	for(int y=0;y<wet.h;y++)
-	for(int x=0;x<wet.w;x++)
+	// Keep the float-only refraction loop separate from byte color packing.
+	const int count=wet.w*wet.h;
+	const vec3_t *restrict normals=wet.n;
+	const float *restrict heights=wet.z;
+	const struct vertexcoord *restrict vertices=vert;
+	struct texcoord *restrict uv=tex;
+	for(i=0;i<count;i++)
 	{
-		float u0=vert[i].x;
-		float v0=vert[i].y;
-
-		float n=1.333f;
-		float col_intensity=3.0f;
-
-		float d=wet.z[i]+waterdepth;
-		float n_abs2=vec3sq(wet.n[i]);
-		float cos_a=wet.n[i].z/sqrtf(n_abs2);
-		float sin_a=sqrtf(1.0f-cos_a*cos_a);
-		float sin_b=sin_a/n;
-		float cos_b=sqrtf(1.0f-sin_b*sin_b);
-		float sin_ab=sin_a*cos_b-cos_a*sin_b;
-		float dx=wet.n[i].x;
-		float dy=wet.n[i].y;
-		float r=sqrtf(dx*dx+dy*dy);
-
-		if(r>0.000001f)
-		{
-			tex[i].u=u0-dx/r*sin_ab*d/water_w;
-			tex[i].v=v0-dy/r*sin_ab*d/water_h;
-		}
-		else
-		{
-			tex[i].u=u0;
-			tex[i].v=v0;
-		}
-
-		float c=-(wet.n[i].x+wet.n[i].y)*col_intensity+1.0f;
+		float dx=normals[i].x, dy=normals[i].y;
+		float r2=dx*dx+dy*dy;
+		// The height field always has a unit Z component.
+		float cos_a=1.0f/sqrtf(r2+1.0f);
+		float sin2=1.0f-cos_a*cos_a;
+		float sin_a=sqrtf(sin2>0 ? sin2 : 0);
+		float sin_b=sin_a/1.333f;
+		float sin_ab=sin_a*sqrtf(1.0f-sin_b*sin_b)-cos_a*sin_b;
+		float r=sqrtf(r2);
+		float radius=r>0.000001f ? r : 1.0f;
+		float bend=r>0.000001f ? sin_ab : 0.0f;
+		float d=heights[i]+waterdepth;
+		uv[i].u=vertices[i].x-dx/radius*bend*d/water_w;
+		uv[i].v=vertices[i].y-dy/radius*bend*d/water_h;
+	}
+	for(i=0;i<count;i++)
+	{
+		float c=-(normals[i].x+normals[i].y)*3.0f+1.0f;
 		if(c<0.0f) c=0.0f;
 		if(c>1.0f) c=1.0f;
-
 		col[i].r=col[i].g=col[i].b=(int)(c*fade*255.0f);
-
-		i++;
 	}
 
 	glClear(GL_COLOR_BUFFER_BIT);

@@ -7,7 +7,10 @@ This independent port of [Dag Ågren’s LotsaWater 1.8](https://wakaba.c3.cx/s/
 runs natively on Apple Silicon. It keeps the original wave simulation and
 uses Metal to draw the water.
 
-## Install 1.8.10
+[Download LotsaWater 1.8.11 for Apple Silicon](https://github.com/DeQ-Industries-Software/LotsaWater/releases/download/v1.8.11/LotsaWater-DeQ-1.8.11-arm64-local.zip)
+ · [Source and checksums](https://github.com/DeQ-Industries-Software/LotsaWater/releases/tag/v1.8.11)
+
+## Install 1.8.11
 
 The downloadable build uses an ad hoc signature and has not been notarized
 by Apple. macOS may block it. You can build from source instead.
@@ -33,7 +36,15 @@ bash experiments/metal/build.sh --release
 The signed module appears in `build/LotsaWater - DeQ Version.saver`.
 The script does not install it. See [build notes](BUILD.txt) for the source layout.
 
-## What changed
+## What changed in 1.8.11
+
+The wave solver now processes up to 16 adjacent columns together. It reads
+the wave tables in order and calculates refraction separately from colour
+packing. The original wave equations and detail settings are unchanged.
+
+See the [changelog](CHANGELOG.md) for measurements and test conditions.
+
+## Earlier Metal improvements in 1.8.10
 
 The simulation reuses intermediate results across each column of the water
 surface. The renderer preserves the original refraction and reflections.
